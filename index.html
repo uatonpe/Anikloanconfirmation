@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anik Financial Services - Official Agreement Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Marathi:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #1e3a8a;
+            --anik-red: #ed1c24;
+        }
+
+        * { box-sizing: border-box; }
+        body { font-family: 'Noto Sans Marathi', sans-serif; background-color: #f4f7f6; margin: 0; padding: 0; color: #1a1a1a; }
+
+        /* UI Styles */
+        .no-print-area { max-width: 900px; margin: 40px auto; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-top: 6px solid var(--anik-red); }
+        .ui-title { color: var(--primary-blue); text-align: center; margin-bottom: 25px; font-weight: 700; }
+        .instructions { background: #fff9c4; border-left: 5px solid #fbc02d; padding: 15px; margin-bottom: 20px; font-size: 14px; border-radius: 4px; }
+        textarea { width: 100%; height: 250px; padding: 15px; border: 2px solid #ddd; border-radius: 8px; font-size: 14px; margin-bottom: 20px; outline: none; transition: 0.3s; background: #fafafa; }
+        textarea:focus { border-color: var(--primary-blue); box-shadow: 0 0 10px rgba(30, 58, 138, 0.1); }
+        .btn-generate { background: linear-gradient(135deg, var(--anik-red), var(--primary-blue)); color: white; border: none; padding: 18px; font-size: 18px; font-weight: bold; border-radius: 50px; cursor: pointer; width: 100%; transition: 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .btn-generate:hover { transform: translateY(-2px); opacity: 0.9; }
+
+        /* Print Design */
+        #output-container { display: none; }
+        
+        @media print {
+            .no-print-area { display: none; }
+            #output-container { display: block; background: white; }
+            body { background: white; }
+            .letter-page { page-break-after: always; padding: 0; margin: 0; border: none; width: 100%; }
+        }
+
+        .letter-page { background: white; width: 210mm; min-height: 297mm; margin: 10px auto; position: relative; }
+        .header-img { width: 100%; display: block; margin-bottom: 20px; }
+        
+        .content-box { padding: 0 20mm 20mm 20mm; text-align: justify; line-height: 1.6; font-size: 14px; }
+
+        .doc-title { text-align: center; margin-bottom: 20px; }
+        .doc-title h2 { font-size: 18px; font-weight: 800; text-decoration: underline; margin: 0; }
+        .doc-title p { font-size: 13px; margin: 5px 0 0 0; font-weight: bold; }
+
+        .cust-intro { margin: 15px 0; border-left: 3px solid #000; padding-left: 15px; }
+
+        /* Table Style */
+        .loan-table { width: 100%; border-collapse: collapse; margin: 15px 0; border: 1.5px solid #000; }
+        .loan-table td { border: 1px solid #000; padding: 8px 12px; font-size: 14px; vertical-align: top; }
+        .td-label { width: 35%; background: #f2f2f2; font-weight: bold; }
+        .td-data { font-weight: bold; }
+
+        /* Points and Lists */
+        .section-header { font-weight: bold; font-size: 15px; margin-top: 15px; display: block; border-bottom: 1px solid #000; padding-bottom: 2px; }
+        ul.clean-list { list-style-type: disc; margin: 10px 0 10px 25px; padding: 0; }
+        ul.clean-list li { margin-bottom: 5px; }
+        
+        .signature-section { margin-top: 50px; }
+        .sig-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 40px; }
+        .sig-col { width: 45%; text-align: center; }
+        .sig-line { border-top: 1.5px solid #000; padding-top: 8px; font-weight: bold; margin-top: 60px; }
+        
+        .amount-words { font-size: 12px; font-weight: normal; color: #333; display: block; margin-top: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="no-print-area">
+        <h2 class="ui-title">Anik Financial Services - Professional Agreement Software</h2>
+        <div class="instructions">
+            <b>सूचना:</b> एक्सेल मधील डेटा (Header सह) कॉपी करून खाली पेस्ट करा आणि 'Generate' बटणावर क्लिक करा.
+        </div>
+        <textarea id="excelInput" placeholder="येथे एक्सेलचा डेटा पेस्ट करा (उदा. CUSTOMER NAME, LOAN NO इ.)"></textarea>
+        <button class="btn-generate" onclick="generateAgreements()">करारनामे तयार करा (Generate Documents)</button>
+    </div>
+
+    <div id="output-container"></div>
+
+    <script>
+        // रक्कमेचे इंग्रजी शब्दांत रूपांतर
+        function numToWords(nStr) {
+            let n = parseFloat(nStr.replace(/,/g, ''));
+            if (isNaN(n) || n <= 0) return "Zero Only";
+            const a = ['','One ','Two ','Three ','Four ','Five ','Six ','Seven ','Eight ','Nine ','Ten ','Eleven ','Twelve ','Thirteen ','Fourteen ','Fifteen ','Sixteen ','Seventeen ','Eighteen ','Nineteen '];
+            const b = ['', '', 'Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+            function convert(num) {
+                if ((num = num.toString()).length > 9) return 'overflow';
+                let x = ('000000000' + num).substr(-9).match(/^(\d{2})(\d{2})(\d{2})(\d{1})(\d{2})$/);
+                if (!x) return ''; let str = '';
+                str += (x[1] != 0) ? (a[Number(x[1])] || b[x[1][0]] + ' ' + a[x[1][1]]) + 'Crore ' : '';
+                str += (x[2] != 0) ? (a[Number(x[2])] || b[x[2][0]] + ' ' + a[x[2][1]]) + 'Lakh ' : '';
+                str += (x[3] != 0) ? (a[Number(x[3])] || b[x[3][0]] + ' ' + a[x[3][1]]) + 'Thousand ' : '';
+                str += (x[4] != 0) ? (a[Number(x[4])] || b[x[4][0]] + ' ' + a[x[4][1]]) + 'Hundred ' : '';
+                str += (x[5] != 0) ? ((str != '') ? 'and ' : '') + (a[Number(x[5])] || b[x[5][0]] + ' ' + a[x[5][1]]) : '';
+                return str + 'Only';
+            }
+            return convert(Math.floor(n));
+        }
+
+        function generateAgreements() {
+            const raw = document.getElementById('excelInput').value.trim();
+            if (!raw) { alert("कृपया डेटा पेस्ट करा!"); return; }
+
+            const lines = raw.split('\n');
+            const container = document.getElementById('output-container');
+            container.innerHTML = '';
+
+            const headers = lines[0].split('\t').map(h => h.trim().toUpperCase());
+            const getIdx = (name) => headers.indexOf(name);
+
+            // मॅपिंग (तुमच्या एक्सेल हेडर नुसार)
+            const map = {
+                cust: getIdx('CUSTOMER NAME'),
+                addr: getIdx('ADDREESS'),
+                loan: getIdx('LOAN NO'),
+                amt: getIdx('DISB AMT'),
+                dt: getIdx('DISB DT'),
+                bank: getIdx('BANK ACCOUNT NO'),
+                ifsc: getIdx('IFSCODE'),
+                vil: getIdx('VILLAGE')
+            };
+
+            for (let i = 1; i < lines.length; i++) {
+                const col = lines[i].split('\t');
+                if (col.length < 5) continue;
+
+                const d = {
+                    cust: col[map.cust] || "",
+                    addr: col[map.addr] || "",
+                    loan: col[map.loan] || "",
+                    amt: col[map.amt] || "0",
+                    dt: col[map.dt] || "",
+                    bank: col[map.bank] || "",
+                    ifsc: col[map.ifsc] || "",
+                    vil: col[map.vil] || ""
+                };
+
+                const html = `
+                <div class="letter-page">
+                    <img src="https://anikfin.com/Rocket/01.jpg" class="header-img">
+                    
+                    <div class="content-box">
+                        <div class="doc-title">
+                            <h2>कर्ज रक्कम प्राप्ती पुष्टीपत्र व करारनामे</h2>
+                            <p>(Loan Amount Received Confirmation Letter cum Agreement)</p>
+                        </div>
+
+                        <p>मी खाली सही करणारा/करणारी,</p>
+                        <div class="cust-intro">
+                            <b>ग्राहकाचे पूर्ण नाव :</b> ${d.cust}<br>
+                            <b>पत्ता :</b> ${d.addr}, ${d.vil}
+                        </div>
+
+                        <p>याद्वारे खालीलप्रमाणे स्पष्ट, स्वेच्छेने व पूर्ण शुद्धीत असताना जाहीर करीत आहे की—</p>
+
+                        <b class="section-header">1. कर्ज तपशील</b>
+                        <table class="loan-table">
+                            <tr>
+                                <td class="td-label">१. संस्थेचे नाव</td>
+                                <td class="td-data">Anik Financial Services (RBI Registered NBFC – MFI)</td>
+                            </tr>
+                            <tr>
+                                <td class="td-label">२. कर्ज खाते क्रमांक</td>
+                                <td class="td-data">${d.loan}</td>
+                            </tr>
+                            <tr>
+                                <td class="td-label">३. कर्ज रक्कम (अक्षरी व अंकी)</td>
+                                <td class="td-data">₹ ${d.amt} /- <br> <span class="amount-words">(${numToWords(d.amt)})</span></td>
+                            </tr>
+                            <tr>
+                                <td class="td-label">४. रक्कम प्राप्ती दिनांक</td>
+                                <td class="td-data">${d.dt}</td>
+                            </tr>
+                            <tr>
+                                <td class="td-label">५. बँक खाते क्रमांक</td>
+                                <td class="td-data">${d.bank}</td>
+                            </tr>
+                            <tr>
+                                <td class="td-label">६. IFSC कोड</td>
+                                <td class="td-data">${d.ifsc}</td>
+                            </tr>
+                        </table>
+
+                        <p>वरील नमूद कर्ज रक्कम मला <b>Anik Financial Services Pvt. Ltd.</b> या आर बी आय मान्यताप्रात्प एन बी एफ सी एम एफ आय कडून माझ्या वरील नमूद बँक खात्यात पूर्णतः प्राप्त झाली असून, त्याबाबत मला कोणतीही तक्रार, हरकत किंवा आक्षेप नाही.</p>
+
+                        <b class="section-header">2. कर्ज घेण्याचा उद्देश</b>
+                        <ul class="clean-list">
+                            <li>मी सदर कर्ज स्वतःच्या व्यवसाय/उत्पन्नवाढीच्या कारणासाठी घेतलेले असून, या कर्जाचा वापर मी फक्त त्या उद्देशासाठीच करणार आहे.</li>
+                            <li>मी हे कर्ज कोणालाही उचलून देणार नाही, हस्तांतरित करणार नाही किंवा गैरवापर करणार नाही, याची मी लेखी हमी देत आहे.</li>
+                        </ul>
+
+                        <b class="section-header">3. स्वेच्छेने कर्ज घेतल्याची हमी</b>
+                        <p>मी स्पष्टपणे जाहीर करतो/करते की—</p>
+                        <ul class="clean-list">
+                            <li>सदर कर्ज मी पूर्णतः स्वेच्छेने घेतलेले आहे.</li>
+                            <li>Anik Financial Services (RBI Registered NBFC – MFI) च्या कोणत्याही कर्मचारी, प्रतिनिधी, एजंट किंवा इतर कोणत्याही व्यक्तीच्या दबावाखाली, धमकीखाली, प्रलोभनाखाली किंवा चुकीच्या माहितीच्या आधारे हे कर्ज घेतलेले नाही.</li>
+                            <li>या कर्जासंदर्भातील संपूर्ण जबाबदारी माझी स्वतःची आहे.</li>
+                        </ul>
+
+                        <b class="section-header">4. परतफेडीची जबाबदारी</b>
+                        <ul class="clean-list">
+                            <li>मी सदर कर्जाची ठरवून दिलेल्या अटी व कालमर्यादेनुसार नियमित व वेळेत परतफेड करेन.</li>
+                            <li>कुठल्याही कारणामुळे परतफेड करण्यात कसूर झाल्यास, त्याची संपूर्ण कायदेशीर व आर्थिक जबाबदारी माझ्यावर राहील, याची मला पूर्ण जाणीव आहे.</li>
+                        </ul>
+
+                        <b class="section-header">5. सुरक्षा धनादेश / हमी बाबत</b>
+                        <p>सदर कर्जासाठी मी दिलेले सिक्युरिटी चेक / हमी धनादेश किंवा इतर कोणतीही हमी जर</p>
+                        <ul class="clean-list">
+                            <li>बाऊन्स झाली,</li>
+                            <li>अवैध ठरली,</li>
+                            <li>किंवा कर्ज थकबाकीमुळे वापरण्यात आली,</li>
+                        </ul>
+                        <p>तर त्यासंदर्भात Negotiable Instruments Act, 1881 तसेच लागू असलेल्या इतर कायद्यांनुसार संपूर्ण कायदेशीर कारवाई माझ्यावर होऊ शकते, याची मला पूर्ण जाणीव आहे व मी त्यास सहमती दर्शवित आहे.</p>
+
+                        <b class="section-header">6. नियम व अटींचे पालन</b>
+                        <ul class="clean-list">
+                            <li>मी Anik Financial Services (RBI Registered NBFC – MFI) ने ठरवून दिलेल्या सर्व नियम, अटी, धोरणे व मार्गदर्शक सूचनांचे पूर्णतः पालन करीन. कोणताही नियमभंग झाल्यास, त्याचे सर्व परिणाम स्वीकारण्यास मी तयार आहे.</li>
+                        </ul>
+
+                        <b class="section-header">7. अंतिम घोषणा</b>
+                        <p>वरील सर्व अटी, मुद्दे व जबाबदाऱ्या मला समजून सांगण्यात आल्या असून, त्या मला पूर्णतः समजल्या आहेत. कोणतीही फसवणूक, लपवाछपवी किंवा चुकीची माहिती न देता मी हा कर्ज रक्कम प्राप्ती पुष्टीपत्र व करारनामा स्वतःच्या इच्छेने सही करीत आहे.</p>
+
+                        <div class="signature-section">
+                            <div class="sig-row">
+                                <div class="sig-col">
+                                    <p>ग्राहकाचे नाव: <b>${d.cust}</b></p>
+                                    <div class="sig-line">ग्राहकाची सही</div>
+                                </div>
+                                <div class="sig-col">
+                                    <p>अनिक कर्मचारी नांव: ________________</p>
+                                    <div class="sig-line">सही</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+                container.innerHTML += html;
+            }
+            setTimeout(() => { window.print(); }, 800);
+        }
+    </script>
+</body>
+</html>
